@@ -1,0 +1,14 @@
+# Files that should NOT be copied into the Docker image
+.env
+.git
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+docs/
+*.md
+compose.yaml
+Dockerfile
+.dockerignore

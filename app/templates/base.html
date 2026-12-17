@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Library{% endblock %} · ShelfWise Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('main.dashboard') }}">
+      <span class="logo">📚</span> ShelfWise <small>Library Management System</small>
+    </a>
+    <nav>
+      {% set ep = request.endpoint or '' %}
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('books.list_books') }}" class="{{ 'active' if ep.startswith('books') }}">Books</a>
+      <a href="{{ url_for('members.list_members') }}" class="{{ 'active' if ep.startswith('members') }}">Members</a>
+      <a href="{{ url_for('loans.list_loans') }}" class="{{ 'active' if ep.startswith('loans') }}">Loans</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Served by container <code>{{ container_id }}</code> · Database host <code>{{ db_host }}</code>
+    · <a href="{{ url_for('main.health') }}">/health</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# ---------------------------------------------------------------
+# Docker Compose: runs 2 services that work together
+#   web : the Flask application (built from our Dockerfile)
+#   db  : PostgreSQL database (official image)
+# Values like ${POSTGRES_PASSWORD} come from the .env file.
+# ---------------------------------------------------------------
+name: shelfwise
+
+services:
+
+  web:
+    build: .
+    image: shelfwise-web:1.0
+    container_name: shelfwise_web
+    ports:
+      - "${APP_PORT:-8000}:5000"        # HOST:CONTAINER, open http://localhost:8000
+    environment:
+      DB_HOST: db                        # the service name below = hostname on the Compose network
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      LOAN_DAYS: ${LOAN_DAYS:-14}
+      MAX_ACTIVE_LOANS: ${MAX_ACTIVE_LOANS:-3}
+    depends_on:
+      db:
+        condition: service_healthy       # wait until PostgreSQL accepts connections
+    networks:
+      - library_net
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: shelfwise_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data                          # NAMED VOLUME: data survives container removal
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro    # BIND MOUNT: schema + sample data on first run
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - library_net
+    restart: unless-stopped
+    # No "ports:" here on purpose: the database is only reachable from
+    # inside the Compose network, not from the outside world.
+
+volumes:
+  pgdata:
+
+networks:
+  library_net:

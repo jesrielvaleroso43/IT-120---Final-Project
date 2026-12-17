@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <a class="btn" href="{{ url_for('loans.borrow') }}">+ Borrow a book</a>
+</div>
+
+<div class="stats">
+  <a class="stat" href="{{ url_for('books.list_books') }}">
+    <span class="num">{{ stats.total_books }}</span><span class="label">Book titles</span>
+  </a>
+  <a class="stat" href="{{ url_for('members.list_members') }}">
+    <span class="num">{{ stats.total_members }}</span><span class="label">Members</span>
+  </a>
+  <a class="stat" href="{{ url_for('loans.list_loans') }}">
+    <span class="num">{{ stats.active_loans }}</span><span class="label">Books on loan</span>
+  </a>
+  <a class="stat {{ 'stat-warn' if stats.overdue_loans }}" href="{{ url_for('loans.list_loans') }}">
+    <span class="num">{{ stats.overdue_loans }}</span><span class="label">Overdue</span>
+  </a>
+</div>
+
+<h2>Due soonest</h2>
+{% if stats.recent_active %}
+<table>
+  <thead><tr><th>Book</th><th>Member</th><th>Due date</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for loan in stats.recent_active %}
+    <tr>
+      <td>{{ loan.book_title }}</td>
+      <td>{{ loan.member_name }}</td>
+      <td>{{ loan.due_date.strftime('%b %d, %Y') }}</td>
+      <td>{% if loan.is_overdue %}<span class="tag tag-red">Overdue</span>{% else %}<span class="tag tag-blue">On loan</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No books are on loan right now.</p>
+{% endif %}
+{% endblock %}

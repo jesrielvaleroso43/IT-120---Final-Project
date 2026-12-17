@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Members</h1>
+  <a class="btn" href="{{ url_for('members.create_member') }}">+ Register member</a>
+</div>
+
+{% if members %}
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Type</th><th>Registered</th><th></th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td><strong>{{ m.full_name }}</strong></td>
+      <td>{{ m.email }}</td>
+      <td>{{ m.phone or '—' }}</td>
+      <td><span class="tag tag-blue">{{ m.member_type }}</span></td>
+      <td>{{ m.created_at.strftime('%b %d, %Y') if m.created_at }}</td>
+      <td class="actions">
+        <a href="{{ url_for('members.edit_member', member_id=m.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('members.delete_member', member_id=m.id) }}"
+              onsubmit="return confirm('Delete this member?');">
+          <button class="link-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No members yet.</p>
+{% endif %}
+{% endblock %}
